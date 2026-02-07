@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head><title>WebSocket Test</title></head>
+<body>
+<h1>WebSocket Test</h1>
+<button onclick="startTest()">Start Test</button>
+<pre id="log"></pre>
+<script>
+function log(msg) {
+  document.getElementById('log').textContent += msg + '\n';
+  console.log(msg);
+}
+
+async function startTest() {
+  log('1. Testing API...');
+  
+  try {
+    const res = await fetch('http://localhost:3000/api/shipments/5/track', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: '{}'
+    });
+    log('✓ API responded: ' + res.status);
+  } catch(e) {
+    log('✗ API error: ' + e.message);
+  }
+  
+  log('\n2. Testing WebSocket...');
+  const ws = new WebSocket('ws://localhost:3000/ws/shipments/5');
+  
+  ws.onopen = () => log('✓ WebSocket connected');
+  ws.onmessage = (e) => log('✓ Message: ' + e.data);
+  ws.onerror = (e) => log('✗ WebSocket error');
+  ws.onclose = () => log('✗ WebSocket closed');
+}
+</script>
+</body>
+</html>
